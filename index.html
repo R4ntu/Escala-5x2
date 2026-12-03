@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Escala 5x2 | Full PE</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+<style>
+:root{
+  --orange:#EE4D2D; --orange-d:#D73211; --orange-l:#FF7337;
+  --bg:#F6F4F2; --card:#FFFFFF; --ink:#1D1D1F; --muted:#6E6E73; --line:#ECE8E4;
+  --work:#17A673; --work-bg:#E7F7F0; --off:#E5484D; --off-bg:#FDECEC; --other:#F5A524; --other-bg:#FEF5E3;
+  --shadow:0 10px 30px rgba(30,20,10,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121214;--card:#1C1C1F;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C30;--work-bg:#10261E;--off-bg:#2B1517;--other-bg:#2B2210;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- topo laranja ---------- */
+.topbar{background:linear-gradient(135deg,var(--orange) 0%,var(--orange-l) 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 90px;position:relative;overflow:hidden}
+.topbar::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.10)}
+.topbar::before{content:"";position:absolute;left:-40px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07)}
+.topbar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.3px}
+.logo{width:38px;height:38px;flex:none}
+.logo-img{height:38px;width:auto}
+.brand small{display:block;font-weight:500;font-size:.72rem;opacity:.9;letter-spacing:0}
+.btn-ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:600;backdrop-filter:blur(6px)}
+.wrap{max-width:880px;margin:-68px auto 0;padding:0 16px 40px;position:relative;z-index:2}
+
+/* ---------- login ---------- */
+.login{max-width:440px;margin:0 auto}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:26px;border:1px solid var(--line)}
+.login p.sub{color:var(--muted);font-size:.92rem;margin-bottom:22px;line-height:1.45}
+label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px}
+input[type=text]{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;font-size:1.05rem;font-family:inherit;background:var(--bg);color:var(--ink);outline:none;transition:.15s;text-transform:uppercase;letter-spacing:.5px}
+input[type=text]:focus{border-color:var(--orange);background:var(--card);box-shadow:0 0 0 4px rgba(238,77,45,.12)}
+.field{margin-bottom:16px}
+.check{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);margin:2px 0 20px}
+input::placeholder{text-transform:none;letter-spacing:0;opacity:.6}
+.check input{accent-color:var(--orange);width:17px;height:17px}
+.btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:.15s}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff;box-shadow:0 8px 18px rgba(238,77,45,.28)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.7}
+.btn-soft{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{text-align:center;padding:8px 4px 2px}
+.err .ico{width:64px;height:64px;border-radius:50%;background:var(--other-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px}
+.err h2{font-size:1.2rem;margin-bottom:8px;letter-spacing:-.3px}
+.err p{color:var(--muted);line-height:1.5;font-size:.95rem;margin-bottom:20px}
+.foot{text-align:center;color:var(--muted);font-size:.75rem;margin-top:18px}
+
+/* ---------- dashboard ---------- */
+.hero{padding:0;overflow:hidden}
+.hero-main{padding:22px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:14px;min-width:0}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-l));color:#fff;font-weight:800;font-size:1.3rem;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(238,77,45,.3)}
+.who h2{font-size:1.1rem;letter-spacing:-.3px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.chip.o{background:rgba(238,77,45,.1);border-color:transparent;color:var(--orange)}
+.today{border-radius:18px;padding:14px 20px;min-width:200px}
+.today.T{background:var(--work-bg);color:var(--work)}
+.today.F{background:var(--off-bg);color:var(--off)}
+.today.F{cursor:pointer}
+.today.O{background:var(--other-bg);color:var(--other)}
+.today.N{background:var(--bg);color:var(--muted)}
+.today .k{font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.today .v{font-size:1.5rem;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.today .d{font-size:.8rem;opacity:.85;font-weight:600}
+.insights{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.insight{padding:16px 24px}
+.insight+.insight{border-left:1px solid var(--line)}
+.insight .k{font-size:.68rem;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.insight .v{font-size:1.02rem;font-weight:700;margin-top:3px}
+.insight .s{font-size:.8rem;color:var(--muted);margin-top:1px}
+.banner{margin:0 0 14px;background:linear-gradient(135deg,#FFF3E0,#FFE8D6);border:1px solid #FFD2B0;color:#8A3A00;border-radius:18px;padding:14px 18px;font-weight:600;font-size:.92rem;display:flex;gap:10px;align-items:center}
+@media (prefers-color-scheme:dark){.banner{background:#2B1D10;border-color:#4a2f14;color:#ffb27a}}
+
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.sd{border-radius:14px;padding:10px 4px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.sd .w{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase}
+.sd .n{font-size:1.15rem;font-weight:800;margin:2px 0}
+.sd .t{font-size:.6rem;font-weight:800;letter-spacing:.4px}
+.sd.T{background:var(--work-bg);border-color:transparent}.sd.T .t{color:var(--work)}
+.sd.F{background:var(--off-bg);border-color:transparent}.sd.F .t{color:var(--off)}
+.sd.O{background:var(--other-bg);border-color:transparent}.sd.O .t{color:var(--other)}
+.sd.cur{outline:2.5px solid var(--orange);outline-offset:1px}
+
+.sec{margin-top:16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cal-head h3{font-size:1.15rem;letter-spacing:-.3px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;font-weight:700}
+.nav button:disabled{opacity:.35}
+.nav select{padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-weight:600;font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dn{text-align:center;font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;padding:4px 0 6px;letter-spacing:.5px}
+.cell{aspect-ratio:1/1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:none;background:var(--bg);color:var(--ink);transition:transform .12s}
+.cell:active{transform:scale(.94)}
+.cell .n{font-size:1.2rem;font-weight:800;line-height:1}
+.cell .t{font-size:.58rem;font-weight:800;margin-top:4px;letter-spacing:.4px;text-transform:uppercase;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.T{background:var(--work);color:#fff}
+.cell.F{background:var(--off);color:#fff}
+.cell.O{background:var(--other);color:#fff}
+.cell.past{opacity:.55}
+.cell.cur{outline:3px solid var(--orange);outline-offset:2px;opacity:1}
+.cell.sel{box-shadow:0 0 0 3px var(--ink)}
+.pill{position:absolute;top:-7px;background:var(--orange);color:#fff;font-size:.5rem;font-weight:800;padding:2px 6px;border-radius:999px;letter-spacing:.4px}
+.empty{visibility:hidden}
+.detail{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--bg);font-size:.9rem;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:var(--muted);font-weight:600}
+.legend span{display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stat{background:var(--bg);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:1.4rem;letter-spacing:-.5px}
+.stat span{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.actions .btn{padding:14px 8px;font-size:.88rem;flex-direction:column;gap:4px}
+.actions .btn svg{width:22px;height:22px}
+.wa{background:#25D366;color:#fff}
+
+
+/* ---------- PALCO ANIMADO (tela inicial) ---------- */
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;display:none;
+  background:radial-gradient(1100px 700px at 85% -10%,#FF9A6B 0%,transparent 60%),radial-gradient(900px 650px at -5% 105%,#C42A0C 0%,transparent 62%),linear-gradient(160deg,#EE4D2D 0%,#FF6A33 55%,#EE4D2D 100%)}
+#stage::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.4px);background-size:26px 26px;opacity:.5;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.blob{position:absolute;border-radius:50%;filter:blur(55px);opacity:.55}
+.b1{width:380px;height:380px;background:#FFB48A;left:-120px;top:8%;animation:drift1 16s ease-in-out infinite}
+.b2{width:340px;height:340px;background:#FF7A45;right:-100px;top:38%;animation:drift2 19s ease-in-out infinite}
+.b3{width:300px;height:300px;background:#D5330F;left:25%;bottom:-140px;animation:drift1 22s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-50px) scale(1.15)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-80px,40px) scale(.95)}}
+
+
+/* ---------- ESTEIRA DE CAIXAS ---------- */
+.belt{--k:1;position:absolute;left:0;right:0;height:calc(150px*var(--k));pointer-events:none}
+.belt.front{bottom:0}
+.belt.back{--k:.62;bottom:104px;opacity:.62}
+.belt .items{position:absolute;left:0;right:0;bottom:calc(60px*var(--k));height:calc(90px*var(--k))}
+.belt .box{position:absolute;left:0;bottom:0;will-change:transform;filter:drop-shadow(0 calc(5px*var(--k)) calc(5px*var(--k)) rgba(90,20,5,.35))}
+.belt .box svg{width:100%;height:100%;display:block}
+.belt .surface{position:absolute;left:0;right:0;bottom:calc(44px*var(--k));height:calc(16px*var(--k));
+  background:repeating-linear-gradient(90deg,#4A1507 0 calc(38px*var(--k)),#7A2A12 calc(38px*var(--k)) calc(40px*var(--k)));
+  background-size:calc(40px*var(--k)) 100%;border-radius:4px;box-shadow:0 calc(3px*var(--k)) 0 #2A0A03,0 calc(-2px*var(--k)) 0 rgba(255,190,150,.5);
+  animation:beltmove .42s linear infinite}
+.belt.back .surface{animation-direction:reverse;animation-duration:.45s}
+@keyframes beltmove{from{background-position-x:0}to{background-position-x:calc(40px*var(--k))}}
+.belt .frame{position:absolute;left:0;right:0;bottom:calc(36px*var(--k));height:calc(8px*var(--k));background:#2A0A03;opacity:.85}
+.belt .legs{position:absolute;left:0;right:0;bottom:0;height:calc(36px*var(--k));
+  background:repeating-linear-gradient(90deg,rgba(42,10,3,.85) 0 calc(10px*var(--k)),transparent calc(10px*var(--k)) calc(170px*var(--k)));}
+.belt.front::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(150px*var(--k));background:linear-gradient(180deg,transparent 60%,rgba(70,15,4,.45));z-index:-1}
+body.login-mode .wrap{padding-bottom:190px}
+@media (max-height:900px){
+  .logo-badge{width:84px;height:84px;margin-bottom:10px}.logo-badge .badge{width:84px;height:84px;border-radius:25px}.logo-badge .ring{border-radius:25px}.logo-badge .badge svg{width:54px;height:54px}
+  .wordmark{font-size:1.75rem}.hero-login{margin-bottom:14px}.hero-login h1{font-size:.98rem;margin-top:5px}
+  .login .card{padding:20px}.login .sub{margin-bottom:12px}.field{margin-bottom:12px}.check{margin-bottom:14px}
+  input[type=text]{padding:13px 15px}.btn{padding:13px}
+}
+
+body.login-mode{background:#EE4D2D}
+body.login-mode #stage{display:block}
+body.login-mode .topbar{display:none}
+body.login-mode .wrap{margin:0 auto;padding:max(28px,env(safe-area-inset-top,0px)) 18px 28px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+body.login-mode .foot{color:#fff;font-weight:600;text-shadow:0 1px 8px rgba(90,20,5,.75)}
+body.login-mode .login .card{background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.6);box-shadow:0 30px 70px rgba(120,25,5,.35)}
+@media (prefers-color-scheme:dark){body.login-mode .login .card{background:rgba(28,28,31,.94);border-color:rgba(255,255,255,.08)}}
+
+.hero-login{text-align:center;color:#fff;margin:0 auto 22px;display:none;position:relative;z-index:2}
+body.login-mode .hero-login{display:block}
+.logo-badge{position:relative;width:104px;height:104px;margin:0 auto 14px}
+.logo-badge .badge{position:relative;z-index:2;width:104px;height:104px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(120,25,5,.4),inset 0 -6px 0 rgba(238,77,45,.08)}
+.logo-badge .badge svg{width:66px;height:66px}
+.logo-badge .badge img{max-width:72px;max-height:72px}
+.logo-badge .ring{position:absolute;inset:0;border-radius:30px;border:2px solid rgba(255,255,255,.7);z-index:1}
+.wordmark{font-size:2.1rem;font-weight:800;letter-spacing:-1px;line-height:1}
+.hero-login h1{font-size:1.05rem;font-weight:600;opacity:.95;margin-top:8px}
+.rot{font-size:.88rem;opacity:.85;margin-top:6px;min-height:1.3em;font-weight:500}
+.login-h{font-size:1.15rem;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
+.login .sub{margin-bottom:18px}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.blob,.btn-primary::after,.belt .surface{animation:none}}
+
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:600px){.ov{align-items:center}.modal{border-radius:26px}}
+.modal h3{font-size:1.2rem;letter-spacing:-.3px;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:.88rem;margin-bottom:16px}
+.grp{margin-bottom:16px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1 1 auto;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:.85rem;text-align:center}
+.opt.on{border-color:var(--orange);background:rgba(238,77,45,.1);color:var(--orange)}
+.mrow{display:flex;gap:10px;margin-top:6px}
+.mrow .btn{padding:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1D1D1F;color:#fff;padding:12px 18px;border-radius:999px;font-size:.88rem;font-weight:600;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+@media (max-width:560px){
+  .hero-main{padding:18px}.today{width:100%}
+  .insight{padding:14px 18px}
+  .grid{gap:5px}.cell{border-radius:11px}.cell .n{font-size:1rem}.cell .t{font-size:.5rem}
+  .cell .t .full{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .card{padding:20px}
+}
+@media (min-width:561px){.cell .t .abbr{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Logo (SVG inline). Para usar a logo do Full PE, preencha LOGO_URL no script. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo-w" viewBox="0 0 48 48">
+    <rect x="3" y="3" width="42" height="42" rx="11" fill="#fff"/>
+    <text x="24" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="-1" fill="#EE4D2D">PE</text>
+  </symbol>
+  <symbol id="logo-o" viewBox="0 0 48 48">
+    <rect x="3" y="3" width="42" height="42" rx="11" fill="#EE4D2D"/>
+    <text x="24" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="-1" fill="#fff">PE</text>
+  </symbol>
+</svg>
+
+<div id="stage" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="belt back" id="beltBack"><div class="items"></div><div class="surface"></div><div class="frame"></div><div class="legs"></div></div>
+  <div class="belt front" id="beltFront"><div class="items"></div><div class="surface"></div><div class="frame"></div><div class="legs"></div></div></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span id="logoSlot"></span>
+      <div>Full PE<small>Pernambuco</small></div>
+    </div>
+    <button class="btn-ghost hidden" id="btnSair" onclick="sair()">Sair</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero-login" id="heroLogin">
+    <div class="logo-badge" id="heroLogo"><span class="ring"></span><span class="ring"></span><div class="badge" id="heroBadge"></div></div>
+    <div class="wordmark">Full PE</div>
+    <h1>Minha Escala 5x2</h1>
+    <p class="rot" id="rot">Seus dias de trabalho e de folga</p>
+  </div>
+
+
+  <!-- LOGIN -->
+  <section id="viewLogin" class="login">
+    <div class="card">
+      <div class="login-h">Acesse com sua matrícula</div>
+      <p class="sub">Leva menos de um minuto para ver sua escala.</p>
+      <form id="formLogin" autocomplete="off">
+        <div class="field">
+          <label for="inMat">Matrícula</label>
+          <input type="text" id="inMat" placeholder="Ex.: SPXBR12345" autocapitalize="characters" autocomplete="off" required>
+        </div>
+        <div class="field hidden" id="fieldNome">
+          <label for="inNome">Nome completo</label>
+          <input type="text" id="inNome" placeholder="Como está no seu cadastro" autocomplete="off">
+        </div>
+        <label class="check"><input type="checkbox" id="inLembrar" checked> Lembrar minha matrícula neste aparelho</label>
+        <button class="btn btn-primary" id="btnEntrar" type="submit"><span id="btnEntrarTxt">Ver minha escala</span></button>
+      </form>
+    </div>
+    <p class="foot">Dúvidas sobre sua escala? Fale com seu gestor.</p>
+  </section>
+
+  <!-- ERRO / NÃO CADASTRADO -->
+  <section id="viewErro" class="login hidden">
+    <div class="card err">
+      <div class="ico">⚠️</div>
+      <h2 id="erroTitulo"></h2>
+      <p id="erroMsg"></p>
+      <pre id="erroDetalhe" class="hidden" style="text-align:left;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.74rem;color:var(--muted);margin:-8px 0 18px;font-family:ui-monospace,Consolas,monospace"></pre>
+      <button class="btn btn-primary" onclick="voltarLogin()">Tentar outra matrícula</button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="viewDash" class="hidden">
+    <div id="banner"></div>
+    <div class="card hero">
+      <div class="hero-main">
+        <div class="who">
+          <div class="avatar" id="avatar"></div>
+          <div style="min-width:0">
+            <h2 id="nomeUser"></h2>
+            <div class="chips" id="chips"></div>
+          </div>
+        </div>
+        <div class="today N" id="today"></div>
+      </div>
+      <div class="insights" id="insights"></div>
+    </div>
+
+    <div class="strip" id="strip"></div>
+
+    <div class="card sec">
+      <div class="cal-head">
+        <h3>Escala mensal</h3>
+        <div class="nav">
+          <button id="prev" aria-label="Mês anterior" onclick="mudarMes(-1)">‹</button>
+          <select id="selMes" onchange="irMes(this.value)"></select>
+          <button id="next" aria-label="Próximo mês" onclick="mudarMes(1)">›</button>
+        </div>
+      </div>
+      <div class="grid" id="cal"></div>
+      <div class="detail" id="detail">Toque em um dia para ver os detalhes.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--work)"></i>Trabalha</span>
+        <span><i class="dot" style="background:var(--off)"></i>Folga</span>
+        <span><i class="dot" style="background:var(--other)"></i>Outro</span>
+        <span><i class="dot" style="background:transparent;border:2.5px solid var(--orange)"></i>Hoje</span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="abrirModal('ics')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5 12 19l2.5-2.5"/></svg>
+          Salvar na agenda
+        </button>
+        <button class="btn btn-soft" onclick="abrirModal('pdf')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>
+          Baixar PDF
+        </button>
+        <button class="btn wa" onclick="compartilhar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.3 2.6 2.4 4.700 5 5l1.200-1.300-1.800-.9-.9.600a4 4 0 0 1-1.800-1.800l.6-.9-.9-1.800z" fill="currentColor" stroke="none"/></svg>
+          WhatsApp
+        </button>
+      </div>
+    </div>
+    <p class="foot" id="footInfo"></p>
+  </section>
+</main>
+
+<!-- MODAL DE DOWNLOAD -->
+<div class="ov hidden" id="ov" onclick="if(event.target===this)fecharModal()">
+  <div class="modal">
+    <h3 id="mTitulo"></h3>
+    <p class="sub" id="mSub"></p>
+    <div class="grp">
+      <label>Período</label>
+      <div class="opts" id="optPeriodo"></div>
+    </div>
+    <div class="grp" id="grpConteudo">
+      <label>O que incluir</label>
+      <div class="opts" id="optConteudo"></div>
+    </div>
+    <div class="grp" id="grpLembrete">
+      <label>Lembrete</label>
+      <div class="opts" id="optLembrete"></div>
+    </div>
+    <div class="mrow">
+      <button class="btn btn-soft" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" id="mOk" onclick="confirmarModal()">Baixar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const API_URL = '';    // SÓ se hospedar fora do Apps Script: cole aqui o link /exec da implantação
+const LOGO_URL = '';   // opcional: URL/base64 da logo do Full PE (fundo transparente, versão branca)
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DL = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const $ = id => document.getElementById(id);
+
+let S = { user:null, datas:[], map:{}, y:0, m:0, sel:null, cfg:{exigirNome:false}, modal:null };
+let M = { tipo:'ics', periodo:'mes', conteudo:'ambos', lembrete:'nao' };
+
+/* ============ UTILITÁRIOS DE DATA ============ */
+const pad = n => String(n).padStart(2,'0');
+const toISO = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const br = s => { const [y,m,d] = s.split('-'); return d+'/'+m+'/'+y; };
+const brCurto = s => { const [y,m,d] = s.split('-'); return d+'/'+m; };
+const hojeISO = () => toISO(new Date());
+const diffDias = (a,b) => Math.round((fromISO(b)-fromISO(a))/86400000);
+const addDias = (s,n) => { const d = fromISO(s); d.setDate(d.getDate()+n); return toISO(d); };
+const plural = (n,s,p) => n+' '+(n===1?s:p);
+function quando(n){ return n===0?'hoje':n===1?'amanhã':'em '+n+' dias'; }
+
+/* ============ INICIALIZAÇÃO ============ */
+function setLogo(){
+  $('logoSlot').innerHTML = LOGO_URL ? '<img class="logo-img" src="'+LOGO_URL+'" alt="Full PE">'
+    : '<svg class="logo"><use href="#logo-w"/></svg>';
+  $('heroBadge').innerHTML = LOGO_URL ? '<img src="'+LOGO_URL+'" alt="Full PE">'
+    : '<svg viewBox="0 0 48 48"><use href="#logo-o"/></svg>';
+}
+
+/* ============ TELA INICIAL ANIMADA (GSAP) ============ */
+const REDUZIR = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FRASES = ['Seus dias de trabalho e de folga','Baixe a escala na sua agenda','Sempre atualizada com o RH','Planeje sua semana com tranquilidade'];
+let stageOk = false, esteiras = [], rodando = false, ultimo = 0;
+
+/* --- caixas (SVG) --- */
+function caixaSVG(tipo){
+  if(tipo==='fullpe') return '<svg viewBox="0 0 100 70" preserveAspectRatio="none">'+
+    '<rect width="100" height="70" rx="5" fill="#FFF4EC"/><rect width="100" height="14" rx="5" fill="#FFFFFF"/>'+
+    '<rect y="12" width="100" height="2.4" fill="#E9CDBD"/><rect x="40" width="20" height="70" fill="#EE4D2D"/>'+
+    '<rect x="88" width="12" height="70" fill="#000" opacity=".07"/>'+
+    '<rect x="8" y="34" width="28" height="18" rx="4" fill="#EE4D2D"/><text x="22" y="47" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff">PE</text></svg>';
+  return '<svg viewBox="0 0 100 70" preserveAspectRatio="none">'+
+    '<rect width="100" height="70" rx="5" fill="#D9A468"/><rect width="100" height="14" rx="5" fill="#E8BC84"/>'+
+    '<rect y="12" width="100" height="2.4" fill="#B98448" opacity=".55"/><rect x="42" width="16" height="70" fill="#F4DDB2" opacity=".92"/>'+
+    '<rect x="8" y="40" width="26" height="18" rx="2" fill="#fff" opacity=".93"/><rect x="11" y="44" width="18" height="2.4" fill="#8a8a8a"/><rect x="11" y="49" width="12" height="2.4" fill="#b5b5b5"/>'+
+    '<rect x="88" width="12" height="70" fill="#000" opacity=".09"/></svg>';
+}
+function montarEsteira(id, k, vel, dir){
+  const el = $(id), box = el.querySelector('.items'), W = innerWidth, arr = [];
+  box.innerHTML = '';
+  let x = -120*k;
+  while(x < W + 420*k){
+    const w = (58+Math.random()*46)*k, h = (42+Math.random()*30)*k, b = document.createElement('div');
+    b.className = 'box'; b.style.width = w+'px'; b.style.height = h+'px';
+    b.innerHTML = caixaSVG(Math.random()<.34?'fullpe':'kraft');
+    box.appendChild(b); arr.push({el:b, x:x, w:w});
+    x += w + (70+Math.random()*140)*k;
+  }
+  const span = Math.max(x, W+300*k);
+  arr.forEach(c=>{ c.el.style.transform = 'translate3d('+c.x+'px,0,0)'; });
+  return {arr:arr, vel:vel, dir:dir, span:span, W:W, k:k};
+}
+function montarEsteiras(){
+  esteiras = [ montarEsteira('beltBack',.62,52,-1), montarEsteira('beltFront',1,95,1) ];
+}
+function loopEsteira(t){
+  if(!document.body.classList.contains('login-mode')){ rodando = false; return; }
+  const dt = Math.min(64, t-(ultimo||t)); ultimo = t;
+  esteiras.forEach(e=>{
+    const d = e.vel*e.dir*dt/1000;
+    e.arr.forEach(c=>{
+      c.x += d;
+      if(e.dir>0 && c.x > e.W+80) c.x -= e.span;
+      if(e.dir<0 && c.x < -c.w-80) c.x += e.span;
+      c.el.style.transform = 'translate3d('+c.x.toFixed(1)+'px,0,0)';
+    });
+  });
+  requestAnimationFrame(loopEsteira);
+}
+function iniciarEsteira(){
+  if(REDUZIR || rodando) return;
+  rodando = true; ultimo = 0; requestAnimationFrame(loopEsteira);
+}
+function iniciarPalco(){
+  if(!stageOk){
+    stageOk = true; montarEsteiras();
+    let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(montarEsteiras, 300); });
+    if(window.gsap && !REDUZIR){
+      gsap.fromTo('.logo-badge .ring',{scale:1,opacity:.7},{scale:1.7,opacity:0,duration:2.4,ease:'power1.out',repeat:-1,stagger:1.2});
+      gsap.to('.logo-badge .badge',{y:-5,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:-1,delay:1.2});
+      let i = 0;
+      setInterval(()=>{
+        if(!document.body.classList.contains('login-mode')) return;
+        i = (i+1)%FRASES.length;
+        gsap.to('#rot',{opacity:0,y:-8,duration:.3,onComplete:()=>{ $('rot').textContent = FRASES[i]; gsap.fromTo('#rot',{opacity:0,y:8},{opacity:.85,y:0,duration:.4}); }});
+      }, 3400);
+    }
+  }
+  iniciarEsteira();
+}
+
+/* --- confete (canvas-confetti) --- */
+function confete(){
+  if(!window.confetti) return;
+  const cores = ['#EE4D2D','#FF7337','#FFC107','#FFFFFF','#17A673','#4DA3FF'];
+  const base = {colors:cores, zIndex:200, disableForReducedMotion:true};
+  confetti(Object.assign({particleCount:110, spread:85, startVelocity:42, origin:{x:.5,y:.38}}, base));
+  const fim = Date.now()+1900;
+  (function chuva(){
+    confetti(Object.assign({particleCount:4, angle:60, spread:62, origin:{x:0,y:.72}}, base));
+    confetti(Object.assign({particleCount:4, angle:120, spread:62, origin:{x:1,y:.72}}, base));
+    if(Date.now()<fim) requestAnimationFrame(chuva);
+  })();
+}
+function animarEntrada(){
+  if(!window.gsap || REDUZIR) return;
+  gsap.timeline({defaults:{ease:'power3.out'}})
+    .from('.logo-badge .badge',{scale:0,rotation:-25,duration:.9,ease:'back.out(1.9)'})
+    .from('.wordmark',{y:22,opacity:0,duration:.6},'-=.45')
+    .from('.hero-login h1',{y:18,opacity:0,duration:.55},'-=.4')
+    .from('#rot',{y:14,opacity:0,duration:.5},'-=.35')
+    .from('.login .card',{y:70,opacity:0,duration:.8},'-=.55')
+    .from('.login .card .field, .login .card .check, .login .card .btn',{y:16,opacity:0,stagger:.08,duration:.5,clearProps:'all'},'-=.4');
+}
+function modoLogin(on){
+  document.body.classList.toggle('login-mode', on);
+  if(on){ iniciarPalco(); if(window.gsap) gsap.globalTimeline.resume(); }
+  else if(window.gsap) setTimeout(()=>{ if(!document.body.classList.contains('login-mode')) gsap.globalTimeline.pause(); }, 50);
+}
+function run(fn, ...args){
+  return new Promise((ok,ko)=>{
+    // 1) Dentro do Apps Script
+    if(window.google && google.script && google.script.run){
+      return google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args);
+    }
+    // 2) Hospedado fora (GitHub Pages, Netlify...): chama a API do Apps Script
+    if(!API_URL) return ko(new Error('API_URL não configurada'));
+    const q = fn==='getConfig' ? 'action=config'
+      : 'action=escala&matricula='+encodeURIComponent(args[0]||'')+'&nome='+encodeURIComponent(args[1]||'');
+    fetch(API_URL+(API_URL.indexOf('?')>-1?'&':'?')+q).then(r=>r.json()).then(ok).catch(ko);
+  });
+}
+function lerSalva(){ try{ return localStorage.getItem('fullpe_mat')||''; }catch(e){ return ''; } }
+function gravarSalva(v){ try{ v?localStorage.setItem('fullpe_mat',v):localStorage.removeItem('fullpe_mat'); }catch(e){} }
+
+window.addEventListener('DOMContentLoaded', async ()=>{
+  setLogo(); modoLogin(true); animarEntrada();
+  $('inMat').value = lerSalva();
+  try{ S.cfg = await run('getConfig'); }catch(e){}
+  if(S.cfg.exigirNome) $('fieldNome').classList.remove('hidden');
+  $('formLogin').addEventListener('submit', entrar);
+  $('inMat').focus();
+});
+
+/* ============ LOGIN ============ */
+async function entrar(ev){
+  ev.preventDefault();
+  const mat = $('inMat').value.trim(), nome = $('inNome').value.trim();
+  if(!mat) return;
+  const btn = $('btnEntrar'); btn.disabled = true;
+  $('btnEntrarTxt').outerHTML = '<span class="spin" id="btnEntrarTxt"></span>';
+  try{
+    const r = await run('consultarEscala', mat, nome);
+    if(r && r.ok){ gravarSalva($('inLembrar').checked ? mat.toUpperCase() : ''); iniciarDash(r); }
+    else mostrarErro(r && r.title ? r : {title:'Não foi possível carregar', message:'Tente novamente em instantes.'});
+  }catch(e){
+    mostrarErro({title:'Sem conexão', message:'Não conseguimos consultar a escala agora. Verifique sua internet e tente novamente.'});
+  }
+  btn.disabled = false;
+  $('btnEntrarTxt').outerHTML = '<span id="btnEntrarTxt">Ver minha escala</span>';
+}
+function mostrarErro(r){
+  $('erroTitulo').textContent = r.title; $('erroMsg').textContent = r.message;
+  const det = $('erroDetalhe'); det.textContent = r.detail ? 'Detalhe técnico: '+r.detail : ''; det.classList.toggle('hidden', !r.detail);
+  $('viewLogin').classList.add('hidden'); $('viewErro').classList.remove('hidden');
+}
+function voltarLogin(){
+  $('viewErro').classList.add('hidden'); $('viewLogin').classList.remove('hidden');
+  $('inMat').select();
+}
+function sair(){
+  S.user=null; $('viewDash').classList.add('hidden'); $('btnSair').classList.add('hidden');
+  $('viewLogin').classList.remove('hidden'); modoLogin(true); animarEntrada(); window.scrollTo(0,0);
+}
+
+/* ============ DASHBOARD ============ */
+function iniciarDash(r){
+  S.user = r.colaborador; S.datas = r.datas; S.map = {};
+  r.datas.forEach((d,i)=>{
+    const s = r.status[i] || '-';
+    S.map[d] = s==='T' ? {t:'T'} : s==='F' ? {t:'F'} : s.startsWith('O:') ? {t:'O', l:s.slice(2)} : {t:'-'};
+  });
+  const h = hojeISO(), first = S.datas[0], last = S.datas[S.datas.length-1];
+  const ref = h<first ? first : h>last ? last : h;
+  S.y = +ref.slice(0,4); S.m = +ref.slice(5,7)-1; S.sel = null;
+
+  $('viewLogin').classList.add('hidden'); $('viewErro').classList.add('hidden'); modoLogin(false);
+  $('viewDash').classList.remove('hidden'); $('btnSair').classList.remove('hidden');
+  window.scrollTo(0,0);
+
+  const u = S.user, primeiro = u.nome.split(' ')[0];
+  $('avatar').textContent = primeiro.charAt(0);
+  $('nomeUser').textContent = u.nome;
+  $('chips').innerHTML = '<span class="chip o">Turma '+u.turma+'</span>'+
+    (u.turno?'<span class="chip">'+u.turno+'</span>':'')+
+    '<span class="chip">5x2</span><span class="chip">'+u.matricula+'</span>';
+  $('footInfo').textContent = 'Escala disponível de '+br(first)+' a '+br(last)+'. Em caso de dúvida, fale com seu gestor.';
+  montarSeletorMes(); renderHero(); renderStrip(); renderCal();
+  const c0 = S.map[hojeISO()];
+  if(c0 && c0.t==='F') setTimeout(confete, 700);
+}
+
+function renderHero(){
+  const h = hojeISO(), first = S.datas[0], last = S.datas[S.datas.length-1];
+  const cur = S.map[h], t = $('today'); t.onclick = null; t.title = '';
+  $('banner').innerHTML = '';
+  const dow = DL[fromISO(h).getDay()];
+  if(h < first){
+    const n = diffDias(h, first);
+    t.className='today N';
+    t.innerHTML = '<div class="k">Sua escala 5x2</div><div class="v">Começa em '+brCurto(first)+'</div><div class="d">'+DL[fromISO(first).getDay()]+' • '+quando(n)+'</div>';
+    $('banner').innerHTML = '<div class="banner">🧡 A nova escala 5x2 começa '+(n===1?'amanhã':'em '+n+' dias')+' ('+br(first)+'). Veja abaixo como ficou a sua turma.</div>';
+    $('insights').innerHTML = proximos(addDias(first,-1));
+    return;
+  }
+  if(!cur || cur.t==='-'){
+    t.className='today N';
+    t.innerHTML = '<div class="k">Hoje</div><div class="v">Sem dados</div><div class="d">'+dow+', '+br(h)+'</div>';
+  } else {
+    t.className = 'today '+cur.t; t.onclick = cur.t==='F' ? confete : null; t.title = cur.t==='F' ? 'Toque para comemorar 🎉' : '';
+    const v = cur.t==='T' ? 'Você trabalha' : cur.t==='F' ? 'Folga! 🎉' : cur.l;
+    t.innerHTML = '<div class="k">Hoje</div><div class="v">'+v+'</div><div class="d">'+dow+', '+br(h)+'</div>';
+  }
+  $('insights').innerHTML = proximos(h);
+}
+function proximos(ref){
+  const fol = S.datas.find(d=>d>ref && S.map[d].t==='F');
+  const folHoje = S.map[ref] && S.map[ref].t==='F';
+  const trab = S.datas.find(d=>d>ref && S.map[d].t==='T');
+  let a = '<div class="insight"><div class="k">Próxima folga</div>';
+  if(folHoje && ref===hojeISO()) a += '<div class="v">É hoje!</div><div class="s">Aproveite o descanso</div>';
+  else if(fol){ const n = diffDias(hojeISO(),fol); a += '<div class="v">'+DS[fromISO(fol).getDay()]+', '+brCurto(fol)+'</div><div class="s">'+(n<0?'':quando(n))+'</div>'; }
+  else a += '<div class="v">—</div><div class="s">Sem folgas à frente</div>';
+  a += '</div><div class="insight"><div class="k">'+(folHoje?'Volta ao trabalho':'Próximo trabalho')+'</div>';
+  if(trab){ const n = diffDias(hojeISO(),trab); a += '<div class="v">'+DS[fromISO(trab).getDay()]+', '+brCurto(trab)+'</div><div class="s">'+quando(Math.max(n,0))+'</div>'; }
+  else a += '<div class="v">—</div>';
+  return a+'</div>';
+}
+function renderStrip(){
+  const h = hojeISO(), first = S.datas[0];
+  const ini = h<first ? first : h;
+  let html = '';
+  for(let i=0;i<7;i++){
+    const d = addDias(ini,i), c = S.map[d], dt = fromISO(d);
+    const k = c ? c.t : '-';
+    const tx = k==='T'?'TRAB':k==='F'?'FOLGA':k==='O'?(c.l||'').slice(0,5).toUpperCase():'';
+    html += '<div class="sd '+(k==='-'?'':k)+(d===h?' cur':'')+'"><div class="w">'+DS[dt.getDay()]+'</div><div class="n">'+dt.getDate()+'</div><div class="t">'+tx+'</div></div>';
+  }
+  $('strip').innerHTML = html;
+}
+
+/* ============ CALENDÁRIO ============ */
+function mesesDisponiveis(){
+  const set = []; S.datas.forEach(d=>{ const k=d.slice(0,7); if(!set.includes(k)) set.push(k); }); return set;
+}
+function montarSeletorMes(){
+  $('selMes').innerHTML = mesesDisponiveis().map(k=>{
+    const [y,m] = k.split('-').map(Number); return '<option value="'+k+'">'+MESES[m-1]+' '+y+'</option>';
+  }).join('');
+}
+function irMes(k){ const [y,m]=k.split('-').map(Number); S.y=y; S.m=m-1; S.sel=null; renderCal(); }
+function mudarMes(n){
+  const ms = mesesDisponiveis(), k = S.y+'-'+pad(S.m+1), i = ms.indexOf(k)+n;
+  if(i<0||i>=ms.length) return; irMes(ms[i]);
+}
+function renderCal(){
+  const k = S.y+'-'+pad(S.m+1), ms = mesesDisponiveis(), i = ms.indexOf(k);
+  $('selMes').value = k; $('prev').disabled = i<=0; $('next').disabled = i>=ms.length-1;
+  const h = hojeISO(), ini = new Date(S.y,S.m,1), dias = new Date(S.y,S.m+1,0).getDate();
+  let html = DS.map(d=>'<div class="dn">'+d+'</div>').join('');
+  for(let e=0;e<ini.getDay();e++) html += '<div class="cell empty"></div>';
+  const st = {T:0,F:0,domT:0,domF:0};
+  for(let d=1; d<=dias; d++){
+    const iso = S.y+'-'+pad(S.m+1)+'-'+pad(d), c = S.map[iso], t = c?c.t:'-';
+    const dom = new Date(S.y,S.m,d).getDay()===0;
+    if(t==='T'){ st.T++; if(dom) st.domT++; } if(t==='F'){ st.F++; if(dom) st.domF++; }
+    const full = t==='T'?'TRABALHA':t==='F'?'FOLGA':t==='O'?c.l:'';
+    const ab = t==='T'?'T':t==='F'?'F':t==='O'?(c.l||'').charAt(0):'';
+    html += '<button class="cell '+(t==='-'?'':t)+(iso===h?' cur':'')+(iso<h?' past':'')+(iso===S.sel?' sel':'')+'" onclick="selecionar(\''+iso+'\')">'+
+      (iso===h?'<span class="pill">HOJE</span>':'')+'<span class="n">'+d+'</span><span class="t"><span class="full">'+full+'</span><span class="abbr">'+ab+'</span></span></button>';
+  }
+  $('cal').innerHTML = html;
+  $('stats').innerHTML =
+    '<div class="stat"><b style="color:var(--work)">'+st.T+'</b><span>Dias trabalhados</span></div>'+
+    '<div class="stat"><b style="color:var(--off)">'+st.F+'</b><span>Folgas</span></div>'+
+    '<div class="stat"><b>'+st.domT+'</b><span>Domingos trabalhados</span></div>'+
+    '<div class="stat"><b>'+st.domF+'</b><span>Domingos de folga</span></div>';
+  mostrarDetalhe();
+}
+function selecionar(iso){ S.sel = iso; renderCal(); }
+function mostrarDetalhe(){
+  const el = $('detail'), iso = S.sel || (S.map[hojeISO()] && hojeISO().slice(0,7)===S.y+'-'+pad(S.m+1) ? hojeISO() : null);
+  if(!iso){ el.textContent = 'Toque em um dia para ver os detalhes.'; return; }
+  const c = S.map[iso]||{t:'-'}, dt = fromISO(iso);
+  const cor = c.t==='T'?'var(--work)':c.t==='F'?'var(--off)':c.t==='O'?'var(--other)':'var(--muted)';
+  const tx = c.t==='T'?'Você trabalha':c.t==='F'?'Folga':c.t==='O'?c.l:'Sem dados';
+  el.innerHTML = '<i class="dot" style="background:'+cor+'"></i><span>'+DL[dt.getDay()]+', '+br(iso)+' — <b>'+tx+'</b></span>';
+}
+
+/* ============ MODAL / DOWNLOAD ============ */
+function opcoes(id, lista, chave){
+  $(id).innerHTML = lista.map(o=>'<button type="button" class="opt'+(M[chave]===o[0]?' on':'')+'" onclick="setOpt(\''+chave+'\',\''+o[0]+'\')">'+o[1]+'</button>').join('');
+}
+function setOpt(chave,val){ M[chave]=val; desenharModal(); }
+function abrirModal(tipo){
+  M.tipo = tipo; M.periodo = 'mes'; M.conteudo = 'ambos'; M.lembrete = 'nao';
+  desenharModal(); $('ov').classList.remove('hidden');
+}
+function desenharModal(){
+  const ics = M.tipo==='ics';
+  $('mTitulo').textContent = ics ? 'Salvar na minha agenda' : 'Baixar PDF da escala';
+  $('mSub').textContent = ics ? 'Gera um arquivo .ics que abre no Google Agenda, iPhone e Outlook.' : 'Um calendário colorido por mês, pronto para imprimir ou enviar.';
+  $('mOk').textContent = ics ? 'Baixar agenda' : 'Baixar PDF';
+  opcoes('optPeriodo',[['mes','Mês que estou vendo'],['3m','Próximos 3 meses'],['tudo','Todo o período']],'periodo');
+  $('grpConteudo').classList.toggle('hidden',!ics); $('grpLembrete').classList.toggle('hidden',!ics);
+  opcoes('optConteudo',[['ambos','Trabalho e folga'],['F','Só folgas'],['T','Só trabalho']],'conteudo');
+  opcoes('optLembrete',[['nao','Sem lembrete'],['vespera','Véspera às 20h']],'lembrete');
+}
+function fecharModal(){ $('ov').classList.add('hidden'); }
+function datasDoPeriodo(){
+  const k = S.y+'-'+pad(S.m+1);
+  if(M.periodo==='tudo') return S.datas.slice();
+  if(M.periodo==='mes') return S.datas.filter(d=>d.startsWith(k));
+  const ms = mesesDisponiveis(), i = ms.indexOf(k), alvo = ms.slice(i,i+3);
+  return S.datas.filter(d=>alvo.includes(d.slice(0,7)));
+}
+function confirmarModal(){
+  try{ M.tipo==='ics' ? gerarICS() : gerarPDF(); fecharModal(); }
+  catch(e){ console.error(e); toast('Não foi possível gerar o arquivo.'); }
+}
+function baixar(blob, nome){
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = nome; a.style.display='none'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 4000);
+  toast('Arquivo gerado! Verifique seus downloads.');
+}
+function toast(t){
+  const el = document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+/* ---- .ics ---- */
+function gerarICS(){
+  const u = S.user, dias = datasDoPeriodo().filter(d=>{
+    const t = S.map[d].t; if(t==='-') return false;
+    return M.conteudo==='ambos' || t===M.conteudo || t==='O';
+  });
+  if(!dias.length){ toast('Nenhum dia neste período.'); return; }
+  const esc = s => String(s).replace(/([,;\\])/g,'\\$1');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  let L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Full PE//Escala 5x2//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+           'X-WR-CALNAME:'+esc('Minha escala 5x2 (Turma '+u.turma+')'),'X-WR-TIMEZONE:America/Recife'];
+  dias.forEach(d=>{
+    const c = S.map[d], fim = addDias(d,1).replace(/-/g,'');
+    const titulo = c.t==='T' ? '🟢 Trabalho (Full PE)' : c.t==='F' ? '🔴 Folga' : '🟠 '+c.l;
+    L.push('BEGIN:VEVENT','UID:'+u.matricula+'-'+d+'@escala5x2.fullpe','DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),'DTEND;VALUE=DATE:'+fim,
+      'SUMMARY:'+esc(titulo),'DESCRIPTION:'+esc('Escala 5x2 • Turma '+u.turma+(u.turno?' • '+u.turno:'')),
+      'TRANSP:TRANSPARENT');
+    if(M.lembrete==='vespera') L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(titulo+' amanhã'),'TRIGGER:-PT4H','END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  baixar(new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}), 'Escala_5x2_'+u.matricula+'.ics');
+}
+
+/* ---- PDF (desenhado, sem print de tela) ---- */
+function gerarPDF(){
+  const { jsPDF } = window.jspdf, u = S.user;
+  const doc = new jsPDF({unit:'mm',format:'a4'});
+  const dias = datasDoPeriodo(); if(!dias.length){ toast('Nenhum dia neste período.'); return; }
+  const meses = []; dias.forEach(d=>{ const k=d.slice(0,7); if(!meses.includes(k)) meses.push(k); });
+  const COR = {T:[23,166,115],F:[229,72,77],O:[245,165,36],'-':[236,232,228]};
+  meses.forEach((k,idx)=>{
+    if(idx>0) doc.addPage();
+    const [y,m] = k.split('-').map(Number);
+    // faixa laranja
+    doc.setFillColor(238,77,45); doc.rect(0,0,210,36,'F');
+    doc.setFillColor(255,255,255); doc.roundedRect(14,9,16,18,3,3,'F');
+    doc.setTextColor(238,77,45); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text('PE',22,21,{align:'center'});
+    doc.setTextColor(255,255,255); doc.setFontSize(18); doc.text('Full PE',34,17);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text('Minha Escala 5x2 • Pernambuco',34,23);
+    // dados
+    doc.setTextColor(29,29,31); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(u.nome,14,47);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(110,110,115);
+    doc.text('Matrícula: '+u.matricula+'   •   Turma '+u.turma+(u.turno?'   •   Turno '+u.turno:''),14,53);
+    // título do mês
+    doc.setTextColor(238,77,45); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text(MESES[m-1]+' '+y,14,68);
+    // grade
+    const x0=14, w=26, hgt=24, y0=84, ini=new Date(y,m-1,1).getDay(), nd=new Date(y,m,0).getDate();
+    doc.setFontSize(9); doc.setTextColor(110,110,115);
+    DS.forEach((d,i)=>doc.text(d.toUpperCase(),x0+i*w+w/2-1,y0-4,{align:'center'}));
+    for(let d=1; d<=nd; d++){
+      const pos = ini+d-1, col = pos%7, row = Math.floor(pos/7);
+      const iso = y+'-'+pad(m)+'-'+pad(d), c = S.map[iso]||{t:'-'}, x = x0+col*w, yy = y0+row*hgt;
+      const rgb = COR[c.t]; doc.setFillColor(rgb[0],rgb[1],rgb[2]); doc.roundedRect(x+1,yy+1,w-2,hgt-2,3,3,'F');
+      const claro = c.t==='-';
+      doc.setTextColor(claro?60:255, claro?60:255, claro?60:255);
+      doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(String(d),x+w/2,yy+11.5,{align:'center'});
+      doc.setFontSize(7); doc.text(c.t==='T'?'TRABALHA':c.t==='F'?'FOLGA':c.t==='O'?(c.l||'').toUpperCase().slice(0,10):'',x+w/2,yy+18,{align:'center'});
+    }
+    // legenda + resumo do mês
+    const linhas = Math.ceil((ini+nd)/7), ly = y0+linhas*hgt+8;
+    let nT=0,nF=0; dias.filter(d=>d.startsWith(k)).forEach(d=>{ if(S.map[d].t==='T')nT++; if(S.map[d].t==='F')nF++; });
+    [['T','Trabalha'],['F','Folga'],['O','Outro']].forEach((it,i)=>{
+      const r = COR[it[0]]; doc.setFillColor(r[0],r[1],r[2]); doc.roundedRect(14+i*34,ly-3.5,5,5,1,1,'F');
+      doc.setTextColor(110,110,115); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text(it[1],21+i*34,ly+0.5);
+    });
+    doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31); doc.setFontSize(10);
+    doc.text(nT+' dias de trabalho   •   '+nF+' folgas',14,ly+10);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(150,150,155);
+    doc.text('Gerado em '+br(hojeISO())+' • Em caso de dúvida, fale com seu gestor.',14,287);
+  });
+  baixar(doc.output('blob'), 'Escala_5x2_'+u.matricula+'.pdf');
+}
+
+/* ---- WhatsApp ---- */
+function compartilhar(){
+  const k = S.y+'-'+pad(S.m+1), dias = S.datas.filter(d=>d.startsWith(k));
+  const fol = dias.filter(d=>S.map[d].t==='F').map(d=>DS[fromISO(d).getDay()]+' '+brCurto(d));
+  const txt = '📅 *Minha escala 5x2 — '+MESES[S.m]+'/'+S.y+'*\nTurma '+S.user.turma+(S.user.turno?' • '+S.user.turno:'')+
+    '\n\n🔴 *Folgas ('+fol.length+'):*\n'+(fol.join('\n')||'—')+'\n\nDemais dias: trabalho 🟢';
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+</script>
+</body>
+</html>
